@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2026-12-30T02:09:32Z",
+  "generated_at": "2026-12-30T02:10:29Z",
   "order": [
     "itch",
     "github",
@@ -48,16 +48,16 @@
       "fingerprint": "dd8c06cfa6b806e1"
     },
     {
-      "id": "unity",
-      "name": "Unity Asset Store",
-      "url": "https://assetstore.unity.com/publishers/170614",
+      "id": "gumroad",
+      "name": "Gumroad",
+      "url": "https://hankthrive3.gumroad.com",
       "latest_at": null,
       "precision": null,
-      "latest_title": "",
+      "latest_title": "Korean Gimbap Variations Pack v2.0.0 — 6 Game-Ready Korean Gimbap Food Props (4K/2K PBR)",
       "status": "restricted",
       "signal": "list-change",
-      "note": "publisher page currently lists no public assets",
-      "fingerprint": "no-public-assets"
+      "note": "public profile exposes no timestamps; tracking 9 listed of 54 products",
+      "fingerprint": "50d9811dba132d83"
     },
     {
       "id": "kofi",
@@ -72,16 +72,16 @@
       "fingerprint": "c16ec678806c5d46"
     },
     {
-      "id": "gumroad",
-      "name": "Gumroad",
-      "url": "https://hankthrive3.gumroad.com",
+      "id": "unity",
+      "name": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/publishers/170614",
       "latest_at": null,
       "precision": null,
-      "latest_title": "Korean Gimbap Variations Pack v2.0.0 — 6 Game-Ready Korean Gimbap Food Props (4K/2K PBR)",
+      "latest_title": "",
       "status": "restricted",
       "signal": "list-change",
-      "note": "public profile exposes no timestamps; tracking 9 listed of 54 products",
-      "fingerprint": "50d9811dba132d83"
+      "note": "publisher page currently lists no public assets",
+      "fingerprint": "no-public-assets"
     }
   ]
 }
