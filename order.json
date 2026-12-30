@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "sort": "latest_desc",
+  "generated_at": "2026-12-30T02:01:36Z",
+  "order": [
+    "itch",
+    "github",
+    "3dexport",
+    "gumroad",
+    "kofi",
+    "unity"
+  ],
+  "stores": [
+    {
+      "id": "itch",
+      "name": "itch.io",
+      "url": "https://hank3149.itch.io",
+      "latest_at": "2026-12-27T10:13:00Z",
+      "precision": "minute",
+      "latest_title": "NEXUS-DT1 Physical AI Digital Twin Humanoid",
+      "status": "ok",
+      "signal": "item-timestamp",
+      "note": "20 public items scanned",
+      "fingerprint": "58d10c1c704df028"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "url": "https://github.com/hank3149",
+      "latest_at": "2026-12-27T05:22:32Z",
+      "precision": "second",
+      "latest_title": "hank3149 pushed hank3149",
+      "status": "ok",
+      "signal": "atom-feed",
+      "note": "newest of 30 public timeline entries",
+      "fingerprint": "63d29fce1f02bc13"
+    },
+    {
+      "id": "3dexport",
+      "name": "3DExport",
+      "url": "https://3dexport.com/hank3149",
+      "latest_at": "2026-12-23T12:00:00Z",
+      "precision": "date",
+      "latest_title": "Retro Vinyl Record Shop Pack - 6 Game-Ready Record Shop Props 2K PBR 3D Model",
+      "status": "ok",
+      "signal": "item-timestamp",
+      "note": "date only (item 705723); profile sorted Latest, noon UTC used for ordering",
+      "fingerprint": "dd8c06cfa6b806e1"
+    },
+    {
+      "id": "gumroad",
+      "name": "Gumroad",
+      "url": "https://hankthrive3.gumroad.com",
+      "latest_at": null,
+      "precision": null,
+      "latest_title": "Korean Gimbap Variations Pack v2.0.0 — 6 Game-Ready Korean Gimbap Food Props (4K/2K PBR)",
+      "status": "restricted",
+      "signal": "list-change",
+      "note": "public profile exposes no timestamps; tracking 9 listed of 54 products",
+      "fingerprint": "50d9811dba132d83"
+    },
+    {
+      "id": "kofi",
+      "name": "Ko-fi Shop",
+      "url": "https://ko-fi.com/hankilchoi/shop",
+      "latest_at": null,
+      "precision": null,
+      "latest_title": "TWIN LAB 01 — Research Benchmark Building Digital Twin v2.0.0 (GLB / FBX / IFC / USD)",
+      "status": "restricted",
+      "signal": "list-change",
+      "note": "public shop API exposes no timestamps; tracking 6 items",
+      "fingerprint": "c16ec678806c5d46"
+    },
+    {
+      "id": "unity",
+      "name": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/publishers/170614",
+      "latest_at": null,
+      "precision": null,
+      "latest_title": "",
+      "status": "restricted",
+      "signal": "list-change",
+      "note": "publisher page currently lists no public assets",
+      "fingerprint": "no-public-assets"
+    }
+  ]
+}
