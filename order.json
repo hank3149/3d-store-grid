@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2026-12-30T17:40:10Z",
+  "generated_at": "2026-12-30T23:37:05Z",
   "order": [
     "gumroad",
     "kofi",
@@ -15,13 +15,13 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2026-12-30T17:40:10Z",
+      "latest_at": "2026-12-30T23:37:05Z",
       "precision": "check-time",
       "latest_title": "Korean Ramen Noodle Bar Pack v2.0.0 — 6 Game-Ready Korean Ramen & Bunsik Noodle-Bar Props (4K/2K PBR)",
       "status": "changed",
       "signal": "list-change",
       "note": "public profile exposes no timestamps; tracking 9 listed of 56 products",
-      "fingerprint": "8f98b0020451113f"
+      "fingerprint": "42e4768891c9bc73"
     },
     {
       "id": "kofi",
