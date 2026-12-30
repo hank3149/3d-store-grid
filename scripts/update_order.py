@@ -14,6 +14,10 @@ Gumroad   no public timestamps -> list-change detection (fingerprint)
 Ko-fi     no public timestamps -> list-change detection (fingerprint)
 Unity     publisher page: no public assets -> list-change detection (fingerprint)
 
+List-change stores can carry a verified seed (signal="verified-seed") in
+order.json: its latest_at is kept while the public listing fingerprint stays
+the same, and is replaced by the detection time once the listing changes.
+
 A store whose check fails keeps its previous timestamp/order and gets
 status="error". A store without a timestamp keeps its previous relative
 position after the timed stores.
@@ -181,8 +185,16 @@ def check_itch(prev: dict) -> dict:
 
 
 def _change_detection(prev: dict, fp: str, now: datetime, latest_title: str, note: str) -> dict:
-    """Time is unknown for this store: detect a change of its public listing."""
+    """Time is unknown for this store: detect a change of its public listing.
+
+    - listing changed (fingerprint differs): record the check time of the change
+    - listing unchanged with a stored latest_at (verified seed or earlier
+      detection time): keep that timestamp, precision, signal and note
+    - otherwise: no known time (restricted)
+    """
     prev_fp = prev.get("fingerprint")
+    prev_signal = prev.get("signal") or "list-change"
+    seeded = prev_signal == "verified-seed"
     if prev_fp and prev_fp != fp:
         return {
             "latest_at": iso(now),
@@ -194,14 +206,14 @@ def _change_detection(prev: dict, fp: str, now: datetime, latest_title: str, not
             "fingerprint": fp,
         }
     if prev_fp == fp and prev.get("latest_at"):
-        # listing unchanged: keep the timestamp recorded when the change was seen
+        # listing unchanged: keep the verified seed / the change-detection time
         return {
             "latest_at": prev["latest_at"],
-            "precision": prev.get("precision", "check-time"),
+            "precision": prev.get("precision") or "check-time",
             "latest_title": prev.get("latest_title") or latest_title,
-            "status": prev.get("status", "changed"),
-            "signal": prev.get("signal", "list-change"),
-            "note": note,
+            "status": prev.get("status") or "changed",
+            "signal": prev_signal,
+            "note": prev.get("note") if seeded and prev.get("note") else note,
             "fingerprint": fp,
         }
     return {
@@ -379,6 +391,21 @@ def build_store(meta: dict, prev: dict, now: datetime) -> dict:
     return base
 
 
+def sort_stores(stores: list[dict], prev_order: list[str]) -> list[dict]:
+    """Newest latest_at first (timed stores), then untimed stores in previous order."""
+    rank = {sid: i for i, sid in enumerate(prev_order)}
+    for i, s in enumerate(stores):
+        rank.setdefault(s["id"], len(prev_order) + i)
+
+    def sort_key(s: dict):
+        dt = parse_iso(s.get("latest_at") or "")
+        if dt is not None:
+            return (0, -dt.timestamp(), rank[s["id"]])
+        return (1, 0, rank[s["id"]])
+
+    return sorted(stores, key=sort_key)
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     prev_doc = load_previous()
@@ -394,17 +421,7 @@ def main() -> int:
         stores.append(store)
 
     prev_order = prev_doc.get("order") or [s["id"] for s in STORES]
-    rank = {sid: i for i, sid in enumerate(prev_order)}
-    for i, s in enumerate(stores):
-        rank.setdefault(s["id"], len(prev_order) + i)
-
-    def sort_key(s: dict):
-        dt = parse_iso(s.get("latest_at") or "")
-        if dt is not None:
-            return (0, -dt.timestamp(), rank[s["id"]])
-        return (1, 0, rank[s["id"]])
-
-    stores.sort(key=sort_key)
+    stores = sort_stores(stores, prev_order)
     order = [s["id"] for s in stores]
 
     payload = {
