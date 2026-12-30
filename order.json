@@ -3,12 +3,12 @@
   "sort": "latest_desc",
   "generated_at": "2026-12-30T02:01:36Z",
   "order": [
-    "itch",
-    "github",
-    "3dexport",
-    "gumroad",
+    "unity",
     "kofi",
-    "unity"
+    "gumroad",
+    "3dexport",
+    "github",
+    "itch"
   ],
   "stores": [
     {
@@ -20,7 +20,7 @@
       "latest_title": "NEXUS-DT1 Physical AI Digital Twin Humanoid",
       "status": "ok",
       "signal": "item-timestamp",
-      "note": "20 public items scanned",
+      "note": "temporary test marker",
       "fingerprint": "58d10c1c704df028"
     },
     {
