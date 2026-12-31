@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2026-12-30T23:37:05Z",
+  "generated_at": "2026-12-31T06:14:39Z",
   "order": [
     "gumroad",
     "kofi",
@@ -15,37 +15,37 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2026-12-30T23:37:05Z",
+      "latest_at": "2026-12-31T06:14:39Z",
       "precision": "check-time",
-      "latest_title": "Korean Ramen Noodle Bar Pack v2.0.0 — 6 Game-Ready Korean Ramen & Bunsik Noodle-Bar Props (4K/2K PBR)",
+      "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public profile exposes no timestamps; tracking 9 listed of 56 products",
-      "fingerprint": "42e4768891c9bc73"
+      "note": "public profile exposes no timestamps; tracking 9 listed of 57 products",
+      "fingerprint": "ba02330bf5bb16d3"
     },
     {
       "id": "kofi",
       "name": "Ko-fi Shop",
       "url": "https://ko-fi.com/hankilchoi/shop",
-      "latest_at": "2026-12-30T09:17:44Z",
+      "latest_at": "2026-12-31T06:14:39Z",
       "precision": "check-time",
-      "latest_title": "Korean Ramen Noodle Bar Pack v2.0.0 — 6 Game-Ready Korean Ramen & Bunsik Noodle-Bar Props (4K/2K PBR)",
+      "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public shop API exposes no timestamps; tracking 8 items",
-      "fingerprint": "ed071faaba2460a7"
+      "note": "public shop API exposes no timestamps; tracking 9 items",
+      "fingerprint": "08555cff21adbde2"
     },
     {
       "id": "github",
       "name": "GitHub",
       "url": "https://github.com/hank3149",
-      "latest_at": "2026-12-30T08:50:35Z",
+      "latest_at": "2026-12-30T10:25:15Z",
       "precision": "second",
-      "latest_title": "hank3149 pushed PP",
+      "latest_title": "hank3149 pushed proposal_doc",
       "status": "ok",
       "signal": "atom-feed",
       "note": "newest of 30 public timeline entries",
-      "fingerprint": "c7dc8016953a4f4a"
+      "fingerprint": "3301198582b84107"
     },
     {
       "id": "itch",
