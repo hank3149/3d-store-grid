@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PassionzNews — Editorial Feature</title>
-<meta name="description" content="Independent commentary and deep-dive reporting on AI, emerging technology, and the people shaping what comes next.">
+<meta name="description" content="Independent commentary and thoughtful reporting on AI, emerging technology, and the ideas shaping what comes next.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20270101j">
 <style>
   html, body {
     margin: 0;
@@ -26,32 +27,68 @@
     height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 18px;
     align-items: center;
-    padding: 6px 4px;
+    padding: 10px 6px 14px;
   }
 
   @media (min-width: 720px) {
     .ed-wrap {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-      gap: 22px;
-      padding: 0;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: 28px;
+      padding: 8px 6px 14px;
     }
   }
 
+  /* Left 3D card lives DIRECTLY in editorial.html (NO nested iframe) */
   .ed-card-slot {
+    position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
-    background: transparent;
+    height: 100%;
+    max-height: 332px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-width: 0;
   }
 
-  .ed-card-frame {
+  .ed-card-slot .pz-root {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    max-height: 100%;
+    margin: 0;
+    padding: 4.5% 3.5% 6.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ed-card-slot .pz-float {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .ed-card-slot .pz-tilt {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
-    border: 0;
-    background: transparent;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .ed-card-slot .pz-surface {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.13),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 8px 16px rgba(0, 0, 0, 0.24),
+      0 3px 6px rgba(0, 0, 0, 0.14);
   }
 
   .ed-copy {
@@ -144,11 +181,51 @@
 <body>
   <section class="ed-wrap" aria-label="PassionzNews editorial showcase">
     <div class="ed-card-slot">
-      <iframe
-        class="ed-card-frame"
-        src="index.html?v=20270101i"
-        title="PassionzNews 3D Card"
-        loading="eager"></iframe>
+      <div class="pz-root">
+        <div class="pz-float">
+          <a class="pz-tilt" href="https://thepassionznews.com" target="_blank" rel="noopener noreferrer" aria-label="PassionzNews — opens thepassionznews.com in a new tab">
+            <span class="pz-surface" aria-hidden="true">
+              <svg class="pz-arcs" viewBox="0 0 160 100" preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="pzStreakTL" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0" stop-color="#cfe4ff" stop-opacity="0"/>
+                    <stop offset="0.2" stop-color="#cfe4ff" stop-opacity="0.16"/>
+                    <stop offset="0.42" stop-color="#eef6ff" stop-opacity="0.62"/>
+                    <stop offset="0.56" stop-color="#ffffff" stop-opacity="1"/>
+                    <stop offset="0.72" stop-color="#dbeaff" stop-opacity="0.7"/>
+                    <stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="pzStreakBR" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#cfe4ff" stop-opacity="0"/>
+                    <stop offset="0.18" stop-color="#cfe4ff" stop-opacity="0.18"/>
+                    <stop offset="0.36" stop-color="#eef6ff" stop-opacity="0.68"/>
+                    <stop offset="0.48" stop-color="#ffffff" stop-opacity="1"/>
+                    <stop offset="0.66" stop-color="#dbeaff" stop-opacity="0.66"/>
+                    <stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path class="pz-streak pz-streak-tl" d="M -3 29 Q 16 5 49 -3"/>
+                <path class="pz-streak pz-streak-br" d="M 163 71 Q 148 91 111 103"/>
+              </svg>
+              <span class="pz-bloom pz-bloom-tl"></span>
+              <span class="pz-bloom pz-bloom-br"></span>
+              <span class="pz-glare"></span>
+              <span class="pz-sheen"></span>
+              <span class="pz-vignette"></span>
+            </span>
+
+            <span class="pz-rim" aria-hidden="true"></span>
+
+            <span class="pz-content" aria-hidden="true">
+              <span class="pz-lockup">
+                <img class="pz-logo" src="passionz-news-logo.png?v=20270101j" alt="" width="1016" height="200" draggable="false">
+              </span>
+            </span>
+
+            <span class="pz-cta" aria-hidden="true">thepassionznews.com<span class="pz-cta-arrow">↗</span></span>
+          </a>
+        </div>
+      </div>
     </div>
 
     <div class="ed-copy">
@@ -168,5 +245,60 @@
       </a>
     </div>
   </section>
+
+<script>
+(function () {
+  var root = document.querySelector('.pz-root');
+  var tilt = document.querySelector('.pz-tilt');
+  if (!root || !tilt) { return; }
+
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var MAX_X = 5.5;
+  var MAX_Y = 7.5;
+  var frame = null;
+  var pending = null;
+
+  function apply() {
+    frame = null;
+    if (!pending) { return; }
+    var p = pending;
+    pending = null;
+    tilt.style.setProperty('--rx', p.rx.toFixed(2) + 'deg');
+    tilt.style.setProperty('--ry', p.ry.toFixed(2) + 'deg');
+    root.style.setProperty('--mx', p.mx.toFixed(1) + '%');
+    root.style.setProperty('--my', p.my.toFixed(1) + '%');
+  }
+
+  function schedule(rx, ry, mx, my, active) {
+    pending = { rx: rx, ry: ry, mx: mx, my: my };
+    if (active) { root.classList.add('is-pointer'); }
+    else { root.classList.remove('is-pointer'); }
+    if (!frame) { frame = window.requestAnimationFrame(apply); }
+  }
+
+  function onPointer(event) {
+    if (reduce && reduce.matches) { return; }
+    var rect = root.getBoundingClientRect();
+    if (!rect.width || !rect.height) { return; }
+    var px = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    var py = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    schedule((0.5 - py) * 2 * MAX_X, (px - 0.5) * 2 * MAX_Y, px * 100, py * 100, true);
+  }
+
+  function reset() {
+    schedule(0, 0, 50, 42, false);
+  }
+
+  root.addEventListener('pointermove', onPointer, { passive: true });
+  root.addEventListener('pointerdown', onPointer, { passive: true });
+  root.addEventListener('pointerleave', reset);
+  root.addEventListener('pointercancel', reset);
+  root.addEventListener('pointerup', function (event) {
+    if (event.pointerType && event.pointerType !== 'mouse') { reset(); }
+  });
+  tilt.addEventListener('focus', reset);
+  tilt.addEventListener('blur', reset);
+})();
+</script>
 </body>
 </html>
