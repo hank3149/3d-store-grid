@@ -1,16 +1,28 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-01T02:43:28Z",
+  "generated_at": "2027-01-01T10:59:22Z",
   "order": [
+    "github",
     "gumroad",
     "kofi",
-    "github",
     "itch",
     "3dexport",
     "unity"
   ],
   "stores": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "url": "https://github.com/hank3149",
+      "latest_at": "2027-01-01T03:32:34Z",
+      "precision": "second",
+      "latest_title": "hank3149 pushed 3d-store-grid",
+      "status": "ok",
+      "signal": "atom-feed",
+      "note": "newest of 30 public timeline entries",
+      "fingerprint": "9c294c04b1b4d0ae"
+    },
     {
       "id": "gumroad",
       "name": "Gumroad",
@@ -34,18 +46,6 @@
       "signal": "list-change",
       "note": "public shop API exposes no timestamps; tracking 9 items",
       "fingerprint": "08555cff21adbde2"
-    },
-    {
-      "id": "github",
-      "name": "GitHub",
-      "url": "https://github.com/hank3149",
-      "latest_at": "2026-12-30T10:25:15Z",
-      "precision": "second",
-      "latest_title": "hank3149 pushed proposal_doc",
-      "status": "ok",
-      "signal": "atom-feed",
-      "note": "newest of 30 public timeline entries",
-      "fingerprint": "3301198582b84107"
     },
     {
       "id": "itch",
