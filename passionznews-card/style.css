@@ -251,8 +251,8 @@ body {
 
 .pz-logo {
   display: block;
-  width: 85cqw;
-  max-width: 880px;
+  width: 66cqw;
+  max-width: 640px;
   height: auto;
   transform: translateZ(36px);
   filter:
