@@ -2,8 +2,8 @@
    PassionzNews — obsidian liquid-glass 3D card
    Pure HTML / CSS / vanilla JS. No external fonts, images, CDNs or scripts.
    Transparent page background so the card can sit inside an iframe.
-   Contrast: wordmark #f7fbff on #06070a (>17:1); subline and domain hint
-   stay above 4.5:1 over the obsidian surface.
+   Contrast: wordmark #f7fbff on #06070a (>17:1); domain hint stays
+   above 4.5:1 over the obsidian surface.
    Layout: 16:10 below 760px container width, 16:9 from 760px up.
    ========================================================================== */
 
@@ -226,14 +226,17 @@ body {
 .pz-tilt:hover .pz-rim,
 .pz-tilt:focus-visible .pz-rim { opacity: 1; }
 
-/* ── layer 2 · unified PASSIONZ NEWS glass logo + subline (Z parallax) ─── */
+/* ── layer 2 · unified PASSIONZ NEWS glass logo (Z parallax) ───────────── */
 .pz-content {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--pz-pad);
+  /* subline removed: the wordmark sits dead centre; the small bottom inset
+     lifts it a hair so the bottom-left domain hint does not make the card
+     read bottom-heavy */
+  padding: 0 var(--pz-pad) 1.8cqw;
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -277,20 +280,6 @@ body {
   }
 }
 
-.pz-sub {
-  margin-top: 2cqw;
-  padding-left: 0.34em; /* balance the trailing letter-spacing */
-  font-family: var(--pz-sans);
-  font-size: clamp(9px, 1.5cqw, 15px);
-  font-weight: 600;
-  letter-spacing: 0.34em;
-  line-height: 1.2;
-  color: rgba(204, 227, 255, 0.82);
-  text-shadow: 0 0 14px rgba(140, 198, 255, 0.28);
-  white-space: nowrap;
-  transform: translateZ(22px);
-}
-
 /* ── layer 3 · subtle domain hint ──────────────────────────────────────── */
 .pz-cta {
   position: absolute;
@@ -330,7 +319,6 @@ body {
 }
 
 @media (prefers-contrast: more) {
-  .pz-sub { color: #e8f2ff; }
   .pz-cta { color: #e8f2ff; }
   .pz-rim { opacity: 1; }
   .pz-surface { background: #050608; }
