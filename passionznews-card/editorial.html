@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101j">
+<link rel="stylesheet" href="style.css?v=20270101k">
 <style>
   html, body {
     margin: 0;
@@ -29,65 +29,73 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     align-items: center;
-    padding: 10px 6px 14px;
+    padding: 12px 10px 22px;
   }
 
   @media (min-width: 720px) {
     .ed-wrap {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-      gap: 28px;
-      padding: 8px 6px 14px;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 32px;
+      padding: 10px 10px 20px;
     }
   }
 
-  /* Left 3D card lives DIRECTLY in editorial.html (NO nested iframe) */
-  .ed-card-slot {
+  /* Flat 2D <a> wrapper OUTSIDE 3D transforms -> 100% reliable click everywhere! */
+  .ed-card-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 530px;
+    aspect-ratio: 16 / 10;
+    margin: 0 auto;
+    padding: 0;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .ed-card-link:focus-visible {
+    outline: 2px solid #4a7fd4;
+    outline-offset: 4px;
+    border-radius: 22px;
+  }
+
+  .ed-card-link .pz-root {
     position: relative;
     width: 100%;
+    max-width: none;
     height: 100%;
-    max-height: 332px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-  }
-
-  .ed-card-slot .pz-root {
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    max-height: 100%;
     margin: 0;
-    padding: 4.5% 3.5% 6.5%;
+    padding: 3.5% 3% 6.5%;
     display: flex;
     align-items: center;
     justify-content: center;
+    pointer-events: auto;
   }
 
-  .ed-card-slot .pz-float {
+  .ed-card-link .pz-float {
+    position: relative;
     width: 100%;
     height: auto;
+    aspect-ratio: 16 / 10;
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 16 / 10;
   }
 
-  .ed-card-slot .pz-tilt {
+  .ed-card-link .pz-tilt {
     position: absolute;
     inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-    z-index: 10;
+    border-radius: var(--pz-radius);
+    pointer-events: none;
   }
 
-  .ed-card-slot .pz-surface {
+  .ed-card-link .pz-surface {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.13),
       inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-      0 8px 16px rgba(0, 0, 0, 0.24),
+      0 8px 16px rgba(0, 0, 0, 0.22),
       0 3px 6px rgba(0, 0, 0, 0.14);
   }
 
@@ -180,11 +188,11 @@
 </head>
 <body>
   <section class="ed-wrap" aria-label="PassionzNews editorial showcase">
-    <div class="ed-card-slot">
-      <div class="pz-root">
+    <a class="ed-card-link" href="https://thepassionznews.com" target="_blank" rel="noopener noreferrer" aria-label="PassionzNews — opens thepassionznews.com in a new tab">
+      <div class="pz-root" aria-hidden="true">
         <div class="pz-float">
-          <a class="pz-tilt" href="https://thepassionznews.com" target="_blank" rel="noopener noreferrer" aria-label="PassionzNews — opens thepassionznews.com in a new tab">
-            <span class="pz-surface" aria-hidden="true">
+          <div class="pz-tilt">
+            <span class="pz-surface">
               <svg class="pz-arcs" viewBox="0 0 160 100" preserveAspectRatio="none" focusable="false">
                 <defs>
                   <linearGradient id="pzStreakTL" x1="0" y1="1" x2="1" y2="0">
@@ -214,19 +222,19 @@
               <span class="pz-vignette"></span>
             </span>
 
-            <span class="pz-rim" aria-hidden="true"></span>
+            <span class="pz-rim"></span>
 
-            <span class="pz-content" aria-hidden="true">
+            <span class="pz-content">
               <span class="pz-lockup">
-                <img class="pz-logo" src="passionz-news-logo.png?v=20270101j" alt="" width="1016" height="200" draggable="false">
+                <img class="pz-logo" src="passionz-news-logo.png?v=20270101k" alt="" width="1016" height="200" draggable="false">
               </span>
             </span>
 
-            <span class="pz-cta" aria-hidden="true">thepassionznews.com<span class="pz-cta-arrow">↗</span></span>
-          </a>
+            <span class="pz-cta">thepassionznews.com<span class="pz-cta-arrow">↗</span></span>
+          </div>
         </div>
       </div>
-    </div>
+    </a>
 
     <div class="ed-copy">
       <span class="ed-eyebrow">Global Tech &amp; Insight</span>
@@ -296,8 +304,6 @@
   root.addEventListener('pointerup', function (event) {
     if (event.pointerType && event.pointerType !== 'mouse') { reset(); }
   });
-  tilt.addEventListener('focus', reset);
-  tilt.addEventListener('blur', reset);
 })();
 </script>
 </body>
