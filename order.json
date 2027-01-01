@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2026-12-31T21:23:02Z",
+  "generated_at": "2027-01-01T02:43:28Z",
   "order": [
     "gumroad",
     "kofi",
@@ -15,13 +15,13 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2026-12-31T21:23:02Z",
+      "latest_at": "2027-01-01T02:43:28Z",
       "precision": "check-time",
       "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
       "note": "public profile exposes no timestamps; tracking 9 listed of 57 products",
-      "fingerprint": "ba02330bf5bb16d3"
+      "fingerprint": "94b9f7133826df7d"
     },
     {
       "id": "kofi",
