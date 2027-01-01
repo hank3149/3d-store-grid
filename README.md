@@ -15,6 +15,8 @@ Live page: <https://hank3149.github.io/3d-store-grid/>
 | `scripts/update_order.py` | Standard-library Python script that reads the public store pages and rewrites `order.json` |
 | `scripts/test_update_order.py` | Unit tests for seed keeping, change detection and sort order (`python3 scripts/test_update_order.py -v`) |
 | `.github/workflows/update-order.yml` | Hourly GitHub Actions run (also manual dispatch); commits only when `order.json` changes |
+| `store-grid/` | Mirror folder for the six-card 3D store block; its `index.html` loads `../style.css` and reads `../order.json`, so the root stays canonical (see `store-grid/README.md`) |
+| `passionznews-card/` | Separate 3D liquid-glass `PassionzNews` card page (obsidian glass, auto floating tilt, pointer 3D tilt, Z parallax, specular sweep); `creatorlink-embed.md` holds the iframe embed code |
 
 ## How the order is computed
 
@@ -34,6 +36,11 @@ by the detection time once the listing changes. The Gumroad seed is
 
 Stores without a timestamp keep their previous relative order after the timed stores. A store
 whose check fails keeps its previous timestamp and gets `status: "error"`.
+
+## Project folders
+
+- `store-grid/` — the same six-button store grid kept in its own folder. It points at the canonical root `style.css` and `order.json`; the root and the hourly workflow are unchanged because `https://thepassionz.com/3D-ART` embeds the root URL.
+- `passionznews-card/` — live at <https://hank3149.github.io/3d-store-grid/passionznews-card/>; links to <https://news.thepassionz.com>. Embed snippets for CreatorLink (`/ARTICLES` and `/BUSINESS`) are in `passionznews-card/creatorlink-embed.md`.
 
 ## Embedding
 

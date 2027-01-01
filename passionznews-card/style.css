@@ -1,0 +1,380 @@
+/* ==========================================================================
+   PassionzNews — obsidian liquid-glass 3D card
+   Pure HTML / CSS / vanilla JS. No external fonts, images, CDNs or scripts.
+   Transparent page background so the card can sit inside an iframe.
+   Contrast: wordmark #f7fbff on #06070a (>17:1); subline and domain hint
+   stay above 4.5:1 over the obsidian surface.
+   Layout: 16:10 below 760px container width, 16:9 from 760px up.
+   ========================================================================== */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.pz-root, .pz-root * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pz-root {
+  --pz-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Liberation Sans", "Noto Sans", "Noto Sans CJK KR", "DejaVu Sans", FreeSans, sans-serif;
+  --pz-script: "Snell Roundhand", "Apple Chancery", "Savoye LET", "Segoe Script", "Brush Script MT", Georgia, "Times New Roman", "Liberation Serif", "Noto Serif", "Noto Serif CJK KR", "DejaVu Serif", serif;
+  --pz-radius: clamp(18px, 5.1cqw, 34px);
+  --pz-pad: 8cqw;
+
+  position: relative;
+  width: 100vw;
+  max-width: 960px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 0 4.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  font-family: var(--pz-sans);
+  color: #f7fbff;
+  perspective: 1000px;
+  perspective-origin: 50% 45%;
+}
+
+/* ── auto floating 3D tilt (always alive, no hover needed) ─────────────── */
+.pz-float {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 100vh;
+  transform-style: preserve-3d;
+  animation: pzFloat 9.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+@media (min-width: 760px) {
+  .pz-float { aspect-ratio: 16 / 9; }
+}
+
+@keyframes pzFloat {
+  0%, 100% { transform: rotateX(2.5deg) rotateY(-2.7deg); }
+  32%      { transform: rotateX(-1.3deg) rotateY(-0.7deg); }
+  50%      { transform: rotateX(-2.4deg) rotateY(2.6deg); }
+  78%      { transform: rotateX(1.1deg) rotateY(1.1deg); }
+}
+
+/* ── pointer-driven tilt plane ─────────────────────────────────────────── */
+.pz-tilt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--pz-radius);
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pz-tilt:focus-visible {
+  outline: 2px solid #bfe0ff;
+  outline-offset: 5px;
+}
+
+/* ── layer 0 · obsidian glass surface (clipped) ────────────────────────── */
+.pz-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pz-radius);
+  overflow: hidden;
+  transform: translateZ(0);
+  background:
+    radial-gradient(120% 100% at 82% 6%, rgba(40, 58, 96, 0.34) 0%, rgba(20, 26, 40, 0) 52%),
+    radial-gradient(95% 85% at 4% 102%, rgba(32, 50, 88, 0.34) 0%, rgba(10, 12, 18, 0) 58%),
+    linear-gradient(155deg, #131519 0%, #090a0d 46%, #040506 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    0 10px 24px rgba(0, 0, 0, 0.42);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pz-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.pz-streak {
+  fill: none;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  filter:
+    drop-shadow(0 0 3px rgba(232, 244, 255, 0.9))
+    drop-shadow(0 0 12px rgba(150, 200, 255, 0.55))
+    drop-shadow(0 0 28px rgba(110, 170, 255, 0.32));
+}
+.pz-streak-tl { stroke: url(#pzStreakTL); }
+.pz-streak-br { stroke: url(#pzStreakBR); }
+
+/* soft inverted-U flare hugging each arc */
+.pz-bloom {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(15px);
+}
+.pz-bloom-tl {
+  width: 58%;
+  height: 20%;
+  left: -11%;
+  top: -1%;
+  transform: rotate(-30deg);
+  background: radial-gradient(closest-side, rgba(240, 247, 255, 0.88) 0%, rgba(184, 212, 248, 0.46) 30%, rgba(110, 150, 215, 0.15) 58%, rgba(0, 0, 0, 0) 78%);
+  animation: pzBloom 10.5s ease-in-out infinite;
+}
+.pz-bloom-br {
+  width: 58%;
+  height: 20%;
+  left: 57%;
+  top: 74%;
+  transform: rotate(-30deg);
+  background: radial-gradient(closest-side, rgba(240, 247, 255, 0.86) 0%, rgba(184, 212, 248, 0.44) 30%, rgba(110, 150, 215, 0.14) 58%, rgba(0, 0, 0, 0) 78%);
+  animation: pzBloom 10.5s ease-in-out infinite reverse;
+}
+@keyframes pzBloom {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+/* pointer glare */
+.pz-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: var(--glare, 0);
+  transition: opacity 0.5s ease;
+  background: radial-gradient(42% 60% at var(--mx, 50%) var(--my, 42%), rgba(190, 222, 255, 0.2) 0%, rgba(150, 195, 255, 0.07) 42%, rgba(0, 0, 0, 0) 72%);
+}
+.pz-root.is-pointer .pz-glare { --glare: 1; }
+
+/* repeating diagonal specular sweep */
+.pz-sheen {
+  position: absolute;
+  top: -70%;
+  bottom: -70%;
+  left: 0;
+  width: 24%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(1.2px);
+  transform: translateX(-160%) rotate(22deg);
+  background: linear-gradient(90deg, rgba(190, 220, 255, 0) 0%, rgba(190, 220, 255, 0.03) 30%, rgba(236, 246, 255, 0.1) 41%, rgba(255, 255, 255, 0.34) 50%, rgba(236, 246, 255, 0.1) 59%, rgba(190, 220, 255, 0.03) 70%, rgba(190, 220, 255, 0) 100%);
+  animation: pzSheen 7.2s cubic-bezier(0.5, 0, 0.3, 1) 1.4s infinite;
+  will-change: transform, opacity;
+}
+@keyframes pzSheen {
+  0%   { transform: translateX(-160%) rotate(22deg); opacity: 0; }
+  6%   { opacity: 0.95; }
+  34%  { transform: translateX(490%) rotate(22deg); opacity: 0.85; }
+  42%  { transform: translateX(560%) rotate(22deg); opacity: 0; }
+  100% { transform: translateX(560%) rotate(22deg); opacity: 0; }
+}
+
+.pz-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 115% at 50% 42%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 14%);
+}
+
+/* ── layer 1 · glass rim ───────────────────────────────────────────────── */
+.pz-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pz-radius);
+  padding: 1px;
+  pointer-events: none;
+  transform: translateZ(14px);
+  opacity: 0.85;
+  transition: opacity 0.45s ease;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.62) 0%, rgba(214, 232, 255, 0.22) 18%, rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.03) 62%, rgba(206, 230, 255, 0.28) 84%, rgba(240, 248, 255, 0.58) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.pz-tilt:hover .pz-rim,
+.pz-tilt:focus-visible .pz-rim { opacity: 1; }
+
+/* ── layer 2 · emblem + wordmark (Z parallax) ──────────────────────────── */
+.pz-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.4cqw;
+  padding: 0 var(--pz-pad);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.pz-emblem {
+  flex: 0 0 auto;
+  display: block;
+  width: 19.5cqw;
+  max-width: 190px;
+  transform: translateZ(36px);
+}
+.pz-mark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  animation: pzMarkBob 7.4s ease-in-out infinite;
+}
+@keyframes pzMarkBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.85cqw); }
+}
+
+.pz-flame {
+  filter: drop-shadow(0 0 10px rgba(146, 202, 255, 0.35));
+  animation: pzFlameGlow 4.6s ease-in-out infinite;
+}
+@keyframes pzFlameGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(146, 202, 255, 0.28)); }
+  50% { filter: drop-shadow(0 0 16px rgba(170, 218, 255, 0.62)); }
+}
+.pz-flame-gloss {
+  opacity: 0.5;
+  animation: pzGloss 4.6s ease-in-out infinite;
+}
+@keyframes pzGloss {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.92; }
+}
+
+.pz-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  transform: translateZ(26px);
+}
+
+.pz-word {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-family: var(--pz-sans);
+  font-size: clamp(24px, 8.2cqw, 80px);
+  line-height: 1;
+  color: #f7fbff;
+  text-shadow: 0 0 28px rgba(140, 196, 255, 0.35), 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.pz-p {
+  font-family: var(--pz-script);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.22em;
+  line-height: 0.78;
+  padding-right: 0.04em;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ffffff 12%, #b9dcff 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(150, 205, 255, 0.42));
+  transform: translateY(0.02em);
+}
+.pz-assionz {
+  font-weight: 600;
+  letter-spacing: 0.012em;
+}
+.pz-news {
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  margin-left: 0.3em;
+}
+.pz-sub {
+  margin-top: 1.7cqw;
+  padding-left: 0.42em; /* balance the trailing letter-spacing */
+  font-family: var(--pz-sans);
+  font-size: clamp(8.5px, 1.62cqw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  line-height: 1.2;
+  color: rgba(198, 222, 255, 0.78);
+  white-space: nowrap;
+}
+
+/* ── layer 3 · subtle domain hint ──────────────────────────────────────── */
+.pz-cta {
+  position: absolute;
+  left: 4.8cqw;
+  bottom: 3.8cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1cqw;
+  font-family: var(--pz-sans);
+  font-size: clamp(8px, 1.5cqw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.085em;
+  white-space: nowrap;
+  color: rgba(196, 222, 255, 0.68);
+  transform: translateZ(18px);
+  pointer-events: none;
+}
+.pz-cta-arrow {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pz-tilt:hover .pz-cta-arrow,
+.pz-tilt:focus-visible .pz-cta-arrow {
+  transform: translate(0.3cqw, -0.3cqw);
+}
+
+/* ── accessibility preferences ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pz-float { animation: none; transform: none; }
+  .pz-tilt { transition: none; transform: none; }
+  .pz-sheen { animation: none; opacity: 0; }
+  .pz-bloom { animation: none; }
+  .pz-mark { animation: none; }
+  .pz-flame { animation: none; filter: drop-shadow(0 0 10px rgba(146, 202, 255, 0.4)); }
+  .pz-flame-gloss { animation: none; opacity: 0.55; }
+  .pz-glare { transition: none; }
+  .pz-rim { transition: none; }
+  .pz-cta-arrow { transition: none; }
+}
+
+@media (prefers-contrast: more) {
+  .pz-sub { color: #e8f2ff; }
+  .pz-cta { color: #e8f2ff; }
+  .pz-rim { opacity: 1; }
+  .pz-surface { background: #050608; }
+}
