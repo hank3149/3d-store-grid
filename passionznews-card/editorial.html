@@ -34,6 +34,10 @@
 
   @media (min-width: 720px) {
     .ed-wrap {
+      max-width: 1160px;
+      height: 390px;
+      max-height: 390px;
+      margin: 0 auto;
       grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
       gap: 28px;
       padding: 0 4px 6px;
@@ -78,10 +82,10 @@
     pointer-events: auto;
   }
 
-  /* Exact locked 16:10 math: NEVER turns square, NEVER clips shadow, fills 1180x410 cleanly! */
+  /* Exact locked 16:10 math matching 1160x390 on BOTH GitHub Pages and CreatorLink! */
   .ed-card-link .pz-float {
     position: relative;
-    width: min(96%, calc((100vh - 34px) * 1.6));
+    width: min(96%, 570px);
     height: auto;
     aspect-ratio: 16 / 10;
     max-width: none;
