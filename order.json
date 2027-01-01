@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-01T10:59:22Z",
+  "generated_at": "2027-01-01T18:50:51Z",
   "order": [
-    "github",
     "gumroad",
+    "github",
     "kofi",
     "itch",
     "3dexport",
@@ -12,28 +12,28 @@
   ],
   "stores": [
     {
-      "id": "github",
-      "name": "GitHub",
-      "url": "https://github.com/hank3149",
-      "latest_at": "2027-01-01T03:32:34Z",
-      "precision": "second",
-      "latest_title": "hank3149 pushed 3d-store-grid",
-      "status": "ok",
-      "signal": "atom-feed",
-      "note": "newest of 30 public timeline entries",
-      "fingerprint": "9c294c04b1b4d0ae"
-    },
-    {
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2027-01-01T02:43:28Z",
+      "latest_at": "2027-01-01T18:50:51Z",
       "precision": "check-time",
       "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
       "note": "public profile exposes no timestamps; tracking 9 listed of 57 products",
-      "fingerprint": "94b9f7133826df7d"
+      "fingerprint": "ba02330bf5bb16d3"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "url": "https://github.com/hank3149",
+      "latest_at": "2027-01-01T10:28:49Z",
+      "precision": "second",
+      "latest_title": "hank3149 pushed 3d-store-grid",
+      "status": "ok",
+      "signal": "atom-feed",
+      "note": "newest of 30 public timeline entries",
+      "fingerprint": "5c165385f1c3e685"
     },
     {
       "id": "kofi",
