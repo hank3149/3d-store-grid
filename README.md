@@ -16,7 +16,7 @@ Live page: <https://hank3149.github.io/3d-store-grid/>
 | `scripts/test_update_order.py` | Unit tests for seed keeping, change detection and sort order (`python3 scripts/test_update_order.py -v`) |
 | `.github/workflows/update-order.yml` | Hourly GitHub Actions run (also manual dispatch); commits only when `order.json` changes |
 | `store-grid/` | Mirror folder for the six-card 3D store block; its `index.html` loads `../style.css` and reads `../order.json`, so the root stays canonical (see `store-grid/README.md`) |
-| `passionznews-card/` | Separate 3D liquid-glass `PassionzNews` card page (obsidian glass, auto floating tilt, pointer 3D tilt, Z parallax, specular sweep); `creatorlink-embed.md` holds the iframe embed code |
+| `passionznews-card/` | Separate 3D liquid-glass `PassionzNews` card page (obsidian glass, official Passionz logo cutout `passionz-logo.png`, NEWS badge, auto floating tilt, pointer 3D tilt, Z parallax, specular sweep); `creatorlink-embed.md` holds the iframe embed code |
 
 ## How the order is computed
 

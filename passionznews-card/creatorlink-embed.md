@@ -44,7 +44,6 @@ CreatorLink 편집 화면에서는 **HTML은 HTML 입력칸, CSS는 CSS 입력�
   aspect-ratio: 16 / 10;
   border: 0;
   background: transparent;
-  color-scheme: dark;
 }
 
 @media (min-width: 760px) {
@@ -103,7 +102,6 @@ CreatorLink 편집 화면에서는 **HTML은 HTML 입력칸, CSS는 CSS 입력�
   aspect-ratio: 16 / 10;
   border: 0;
   background: transparent;
-  color-scheme: dark;
 }
 
 @media (min-width: 760px) {
