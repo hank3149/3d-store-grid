@@ -1,7 +1,7 @@
 # PassionzNews 3D 카드 — CreatorLink 임베드 코드
 
 - 카드 페이지: <https://hank3149.github.io/3d-store-grid/passionznews-card/>
-- 클릭 시 `https://news.thepassionz.com` 새 탭으로 이동 (`target="_blank" rel="noopener noreferrer"`)
+- 클릭 시 `https://thepassionznews.com` 새 탭으로 이동 (`target="_blank" rel="noopener noreferrer"`)
 - iframe 배경 투명(`body { background: transparent }`) · 외부 폰트/CDN/스크립트 0개
 - 카드 비율: iframe 너비 760px 미만은 **16:10**, 760px 이상은 **16:9** (아래 CSS가 iframe 높이를 같은 비율로 맞춰 자동으로 맞습니다)
 - 카드가 스스로 높이를 부모 창에 알려줍니다: `{ type: 'passionznews-card:height', height }` / 다시 요청하려면 iframe에 `{ type: 'passionznews-card:request-height' }` 전송 (store-grid와 같은 방식)
