@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-02T05:00:55Z",
+  "generated_at": "2027-01-02T05:09:32Z",
   "order": [
     "gumroad",
     "kofi",
@@ -15,13 +15,13 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2027-01-02T05:00:55Z",
+      "latest_at": "2027-01-02T05:09:32Z",
       "precision": "check-time",
       "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
       "note": "public profile exposes no timestamps; tracking 9 listed of 58 products",
-      "fingerprint": "766d68f12ada791a"
+      "fingerprint": "6b9782eb5f8a2e22"
     },
     {
       "id": "kofi",
@@ -39,13 +39,13 @@
       "id": "github",
       "name": "GitHub",
       "url": "https://github.com/hank3149",
-      "latest_at": "2027-01-02T03:42:10Z",
+      "latest_at": "2027-01-02T03:42:12Z",
       "precision": "second",
       "latest_title": "Mark UNIT 09 v2.0.0 and Handsome Santa v2.0.0 Ko-fi Shop listings LIVE (2027-01-02)",
       "status": "ok",
-      "signal": "repo-push-record",
-      "note": "push recorded for hank3149/3d-asset (asset-push.json) · 71a1e9b",
-      "fingerprint": "d8a1151259b56fa8"
+      "signal": "repo-pushed-at",
+      "note": "pushed_at of hank3149/3d-asset via GitHub repo API · 71a1e9b",
+      "fingerprint": "e1449c03ad3b690d"
     },
     {
       "id": "itch",
@@ -66,9 +66,9 @@
       "latest_at": "2026-12-23T12:00:00Z",
       "precision": "date",
       "latest_title": "Retro Vinyl Record Shop Pack - 6 Game-Ready Record Shop Props 2K PBR 3D Model",
-      "status": "ok",
+      "status": "error",
       "signal": "item-timestamp",
-      "note": "date only (item 705723); profile sorted Latest, noon UTC used for ordering",
+      "note": "GET https://3dexport.com/hank3149 failed: <urlopen error timed out>",
       "fingerprint": "dd8c06cfa6b806e1"
     },
     {
