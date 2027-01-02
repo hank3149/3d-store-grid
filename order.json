@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-02T00:42:06Z",
+  "generated_at": "2027-01-02T03:45:46Z",
   "order": [
     "gumroad",
-    "github",
     "kofi",
+    "github",
     "itch",
     "3dexport",
     "unity"
@@ -15,37 +15,37 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2027-01-02T00:42:06Z",
+      "latest_at": "2027-01-02T03:45:46Z",
       "precision": "check-time",
       "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
       "note": "public profile exposes no timestamps; tracking 9 listed of 58 products",
-      "fingerprint": "766d68f12ada791a"
-    },
-    {
-      "id": "github",
-      "name": "GitHub",
-      "url": "https://github.com/hank3149",
-      "latest_at": "2027-01-01T10:28:49Z",
-      "precision": "second",
-      "latest_title": "hank3149 pushed 3d-store-grid",
-      "status": "ok",
-      "signal": "atom-feed",
-      "note": "newest of 30 public timeline entries",
-      "fingerprint": "5c165385f1c3e685"
+      "fingerprint": "6b9782eb5f8a2e22"
     },
     {
       "id": "kofi",
       "name": "Ko-fi Shop",
       "url": "https://ko-fi.com/hankilchoi/shop",
-      "latest_at": "2026-12-31T06:14:39Z",
+      "latest_at": "2027-01-02T03:45:46Z",
       "precision": "check-time",
-      "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
+      "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public shop API exposes no timestamps; tracking 9 items",
-      "fingerprint": "08555cff21adbde2"
+      "note": "public shop API exposes no timestamps; tracking 11 items",
+      "fingerprint": "a2d371b02dc93dc3"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "url": "https://github.com/hank3149",
+      "latest_at": "2027-01-02T03:42:10Z",
+      "precision": "second",
+      "latest_title": "Mark UNIT 09 v2.0.0 and Handsome Santa v2.0.0 Ko-fi Shop listings LIVE (2027-01-02)",
+      "status": "ok",
+      "signal": "repo-push-record",
+      "note": "push recorded for hank3149/3d-asset (asset-push.json) · 71a1e9b",
+      "fingerprint": "d8a1151259b56fa8"
     },
     {
       "id": "itch",

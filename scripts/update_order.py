@@ -9,7 +9,10 @@ Per-store signals
 -----------------
 itch.io   game pages: "Updated <abbr title='... UTC'>" (falls back to "Published")
 3DExport  profile (sorted "Latest") -> first item page: "Date: YYYY-MM-DD"
-GitHub    public Atom timeline feed: newest <entry> timestamp
+GitHub    newest commit of hank3149/3d-asset only (private repo): record file
+          asset-push.json written by the pusher, else GitHub commits API with
+          ASSET_REPO_TOKEN, else the repo's commits Atom feed (public repos only),
+          else the last recorded 3d-asset commit already in order.json
 Gumroad   no public timestamps -> list-change detection (fingerprint)
 Ko-fi     no public timestamps -> list-change detection (fingerprint)
 Unity     publisher page: no public assets -> list-change detection (fingerprint)
@@ -28,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -304,43 +308,173 @@ def check_unity(prev: dict, now: datetime) -> dict:
     return _change_detection(prev, fp, now, "", f"publisher listing tracked ({len(links)} package links on page)")
 
 
-def check_github(prev: dict) -> dict:
-    feed = http_get("https://github.com/hank3149.atom")
+ASSET_REPO = "hank3149/3d-asset"
+ASSET_COMMITS_API = f"https://api.github.com/repos/{ASSET_REPO}/commits?per_page=1"
+ASSET_COMMITS_ATOM = f"https://github.com/{ASSET_REPO}/commits.atom"
+# Written by the pusher (scripts/record_asset_push.py) after a push to ASSET_REPO.
+ASSET_PUSH_RECORD = ROOT / "asset-push.json"
+# Signals that record a commit of ASSET_REPO (as opposed to the old profile timeline feed).
+GITHUB_REPO_SIGNALS = ("repo-push-record", "repo-push-dispatch", "repo-commits-api", "repo-commits-atom")
+
+
+def _parse_github_time(raw: str) -> datetime | None:
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    if raw.isdigit():
+        try:
+            return datetime.fromtimestamp(int(raw), tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None
+    for fmt in ("%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S UTC"):
+        try:
+            dt = datetime.strptime(raw, fmt)
+        except ValueError:
+            continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    return None
+
+
+def _commit_title(message: str) -> str:
+    """First line of a commit message, tags stripped, max 200 chars."""
+    text = (message or "").strip()
+    return clean_title(text.splitlines()[0]) if text else ""
+
+
+def _github_commit_from_api(token: str) -> tuple[datetime, str, str]:
+    body = http_get(
+        ASSET_COMMITS_API,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    items = json.loads(body)
+    if not isinstance(items, list) or not items:
+        raise RuntimeError(f"github commits API returned no commits for {ASSET_REPO}")
+    top = items[0]
+    commit = top.get("commit") or {}
+    stamp = (commit.get("committer") or {}).get("date") or (commit.get("author") or {}).get("date") or ""
+    dt = _parse_github_time(stamp)
+    if dt is None:
+        raise RuntimeError(f"github commits API had no usable commit timestamp for {ASSET_REPO}")
+    return dt, _commit_title(commit.get("message") or ""), str(top.get("sha") or "")
+
+
+def _github_commit_from_atom() -> tuple[datetime, str, str]:
+    feed = http_get(ASSET_COMMITS_ATOM)
     entries = re.findall(r"<entry>(.*?)</entry>", feed, re.S)
-    best: datetime | None = None
-    best_title = ""
-    for chunk in entries:
-        t_m = re.search(r"<updated>([^<]+)</updated>", chunk) or re.search(r"<published>([^<]+)</published>", chunk)
-        if not t_m:
-            continue
-        raw = t_m.group(1).strip()
-        dt = None
-        for fmt in ("%Y-%m-%d %H:%M:%S UTC", "%Y-%m-%dT%H:%M:%SZ"):
-            try:
-                dt = datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
-                break
-            except ValueError:
-                continue
-        if dt is None:
-            continue
-        if best is None or dt > best:
-            best = dt
-            t_m2 = re.search(r"<title[^>]*>(.*?)</title>", chunk, re.S)
-            best_title = clean_title(t_m2.group(1)) if t_m2 else ""
-    if best is None:
-        fm = re.search(r"<updated>([^<]+)</updated>", feed)
-        if fm:
-            best = datetime.strptime(fm.group(1).strip(), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-    if best is None:
-        raise RuntimeError("github atom feed had no usable timestamps")
+    if not entries:
+        raise RuntimeError(f"commits feed for {ASSET_REPO} had no entries")
+    chunk = entries[0]
+    t_m = re.search(r"<updated>([^<]+)</updated>", chunk) or re.search(r"<published>([^<]+)</published>", chunk)
+    dt = _parse_github_time(t_m.group(1)) if t_m else None
+    if dt is None:
+        raise RuntimeError(f"commits feed for {ASSET_REPO} had no usable timestamp")
+    title_m = re.search(r"<title[^>]*>(.*?)</title>", chunk, re.S)
+    sha_m = re.search(r"Commit/([0-9a-f]{7,40})", chunk)
+    return dt, clean_title(title_m.group(1)) if title_m else "", sha_m.group(1) if sha_m else ""
+
+
+def _github_commit_from_record_file() -> tuple[datetime, str, str] | None:
+    """asset-push.json: the newest 3d-asset commit, written by the pusher."""
+    if not ASSET_PUSH_RECORD.is_file():
+        return None
+    data = json.loads(ASSET_PUSH_RECORD.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise RuntimeError("asset-push.json must hold a JSON object")
+    repo = str(data.get("repo") or ASSET_REPO).strip()
+    if repo != ASSET_REPO:
+        raise RuntimeError(f"asset-push.json points at {repo}, not {ASSET_REPO}")
+    dt = _parse_github_time(str(data.get("committed_at") or ""))
+    if dt is None:
+        raise RuntimeError("asset-push.json has no usable committed_at timestamp")
+    return dt, _commit_title(str(data.get("title") or "")), str(data.get("sha") or "").strip()
+
+
+def _github_commit_from_push_payload() -> tuple[datetime, str, str] | None:
+    """Push announcement passed as env values (repository_dispatch event asset-push)."""
+    raw = os.environ.get("ASSET_PUSH_AT", "").strip()
+    if not raw:
+        return None
+    dt = _parse_github_time(raw)
+    if dt is None:
+        raise RuntimeError(f"ASSET_PUSH_AT is not a valid timestamp: {raw!r}")
+    title = _commit_title(os.environ.get("ASSET_PUSH_TITLE", ""))
+    sha = os.environ.get("ASSET_PUSH_SHA", "").strip()
+    return dt, title, sha
+
+
+def _kept_github_record(prev: dict) -> dict:
     return {
-        "latest_at": iso(best),
-        "precision": "second",
-        "latest_title": best_title,
+        "latest_at": prev["latest_at"],
+        "precision": prev.get("precision") or "second",
+        "latest_title": prev.get("latest_title") or "",
         "status": "ok",
-        "signal": "atom-feed",
-        "note": f"newest of {len(entries)} public timeline entries",
-        "fingerprint": fingerprint([best_title, iso(best)]),
+        "signal": prev.get("signal") or "",
+        "note": prev.get("note") or f"last recorded commit of {ASSET_REPO}",
+        "fingerprint": prev.get("fingerprint") or "",
+    }
+
+
+def check_github(prev: dict) -> dict:
+    """Newest commit of hank3149/3d-asset only.
+
+    The repository is private, so an anonymous commits API call or commits Atom feed
+    returns 404. Sources, first one that answers wins:
+      1. asset-push.json written by the pusher after a push to 3d-asset
+         (or ASSET_PUSH_AT / _TITLE / _SHA env values from a dispatch payload)
+      2. GitHub commits API with ASSET_REPO_TOKEN (Actions secret ASSET_READ_TOKEN)
+      3. the repo's commits Atom feed (serves public repositories only)
+      4. the last recorded 3d-asset commit already in order.json
+    """
+    announced = _github_commit_from_push_payload()
+    if announced is not None:
+        source = "repo-push-dispatch"
+        note = f"push announced for {ASSET_REPO} (repository_dispatch)"
+    else:
+        announced = _github_commit_from_record_file()
+        if announced is not None:
+            source = "repo-push-record"
+            note = f"push recorded for {ASSET_REPO} (asset-push.json)"
+    if announced is not None:
+        dt, title, sha = announced
+        signal = source
+        # Never move the timestamp backwards if an older push is recorded late.
+        prev_dt = parse_iso(prev.get("latest_at") or "")
+        if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev_dt is not None and prev_dt > dt:
+            return _kept_github_record(prev)
+    else:
+        token = os.environ.get("ASSET_REPO_TOKEN", "").strip()
+        if token:
+            dt, title, sha = _github_commit_from_api(token)
+            signal = "repo-commits-api"
+            note = f"newest commit of {ASSET_REPO} via GitHub commits API"
+        else:
+            try:
+                dt, title, sha = _github_commit_from_atom()
+                signal = "repo-commits-atom"
+                note = f"newest entry of the {ASSET_REPO} commits feed"
+            except Exception as err:  # noqa: BLE001
+                if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev.get("latest_at"):
+                    return _kept_github_record(prev)
+                raise RuntimeError(
+                    f"{ASSET_REPO} is private and no push was recorded ({err}): write "
+                    "asset-push.json (scripts/record_asset_push.py) or set the ASSET_READ_TOKEN secret"
+                ) from err
+    if sha:
+        note = f"{note} · {sha[:7]}"
+    return {
+        "latest_at": iso(dt),
+        "precision": "second",
+        "latest_title": title,
+        "status": "ok",
+        "signal": signal,
+        "note": note,
+        "fingerprint": fingerprint([sha or title, iso(dt)]),
     }
 
 

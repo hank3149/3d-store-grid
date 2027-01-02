@@ -5,11 +5,14 @@ Run:  python3 scripts/test_update_order.py -v
 """
 
 import json
+import os
 import sys
 import tempfile
 import unittest
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import update_order as uo  # noqa: E402
@@ -265,6 +268,170 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(gumroad["latest_at"], "2026-12-30T04:20:00Z")
         self.assertEqual(gumroad["signal"], "list-change")
         self.assertEqual(gumroad["status"], "changed")
+
+
+GITHUB_ENV_KEYS = ("ASSET_REPO_TOKEN", "ASSET_PUSH_AT", "ASSET_PUSH_TITLE", "ASSET_PUSH_SHA")
+ABSENT_RECORD = Path(tempfile.gettempdir()) / "3d-store-grid-no-asset-push.json"
+
+
+@contextmanager
+def github_env(record_path=None, **values):
+    """Clear the GitHub env keys, point ASSET_PUSH_RECORD at an absent file by default."""
+    env = {k: "" for k in GITHUB_ENV_KEYS}
+    env.update(values)
+    with ExitStack() as stack:
+        stack.enter_context(mock.patch.dict(os.environ, env))
+        stack.enter_context(mock.patch.object(uo, "ASSET_PUSH_RECORD", record_path or ABSENT_RECORD))
+        yield
+
+
+def write_record(tmp_dir: str, **fields) -> Path:
+    record = {
+        "repo": "hank3149/3d-asset",
+        "sha": "71a1e9b28fd502d431fbf3bc6c6c5cfa365f0312",
+        "committed_at": "2027-01-02T12:42:10+09:00",
+        "title": "Add Pack 64",
+    }
+    record.update(fields)
+    path = Path(tmp_dir) / "asset-push.json"
+    path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+class GitHubSignalTest(unittest.TestCase):
+    """check_github(): only hank3149/3d-asset commits (private repo -> needs a source)."""
+
+    def test_record_file_sets_timestamp_without_any_token(self):
+        def fail_get(*args, **kwargs):
+            raise AssertionError("http_get must not be called when asset-push.json exists")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp)
+            with github_env(record_path=path), mock.patch.object(uo, "http_get", fail_get):
+                fresh = uo.check_github({})
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Add Pack 64")
+        self.assertEqual(fresh["signal"], "repo-push-record")
+        self.assertEqual(fresh["status"], "ok")
+        self.assertIn("71a1e9b", fresh["note"])
+
+    def test_record_file_shadowing_another_repo_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp, repo="hank3149/other")
+            with github_env(record_path=path), mock.patch.object(uo, "http_get", lambda *a, **k: ""):
+                with self.assertRaises(RuntimeError):
+                    uo.check_github({})
+
+    def test_late_older_record_keeps_newer_record(self):
+        prev = {
+            "latest_at": "2027-01-02T05:00:00Z", "precision": "second", "latest_title": "Newer",
+            "status": "ok", "signal": "repo-push-record", "note": "n", "fingerprint": "fp",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp, committed_at="2027-01-02T03:42:10Z", title="Older")
+            with github_env(record_path=path), mock.patch.object(
+                uo, "http_get", side_effect=AssertionError("no http")
+            ):
+                fresh = uo.check_github(prev)
+        self.assertEqual(fresh["latest_at"], "2027-01-02T05:00:00Z")
+        self.assertEqual(fresh["latest_title"], "Newer")
+
+    def test_commits_api_reads_only_the_3d_asset_repo(self):
+        calls = []
+
+        def fake_get(url, headers=None):
+            calls.append((url, headers or {}))
+            return json.dumps([
+                {
+                    "sha": "71a1e9b28fd502d431fbf3bc6c6c5cfa365f0312",
+                    "commit": {
+                        "committer": {"date": "2027-01-02T03:42:10Z"},
+                        "author": {"date": "2027-01-02T03:40:00Z"},
+                        "message": "Mark listings LIVE\n\nsecond line",
+                    },
+                }
+            ])
+
+        with github_env(ASSET_REPO_TOKEN="tok"), mock.patch.object(uo, "http_get", fake_get):
+            fresh = uo.check_github({})
+        self.assertEqual(calls[0][0], "https://api.github.com/repos/hank3149/3d-asset/commits?per_page=1")
+        self.assertEqual(calls[0][1]["Authorization"], "Bearer tok")
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Mark listings LIVE")
+        self.assertEqual(fresh["signal"], "repo-commits-api")
+        self.assertEqual(fresh["status"], "ok")
+        self.assertEqual(fresh["precision"], "second")
+        self.assertIn("71a1e9b", fresh["note"])
+
+    def test_push_announcement_sets_timestamp_without_any_token(self):
+        def fail_get(*args, **kwargs):
+            raise AssertionError("http_get must not be called for a push announcement")
+
+        with github_env(
+            ASSET_PUSH_AT="2027-01-02T12:42:10+09:00",
+            ASSET_PUSH_TITLE="Add Pack 64",
+            ASSET_PUSH_SHA="abcdef1234567890",
+        ), mock.patch.object(uo, "http_get", fail_get):
+            fresh = uo.check_github({})
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Add Pack 64")
+        self.assertEqual(fresh["signal"], "repo-push-dispatch")
+        self.assertEqual(fresh["status"], "ok")
+        self.assertIn("abcdef1", fresh["note"])
+
+    def test_late_older_announcement_keeps_newer_record(self):
+        prev = {
+            "latest_at": "2027-01-02T05:00:00Z", "precision": "second", "latest_title": "Newer",
+            "status": "ok", "signal": "repo-push-dispatch", "note": "n", "fingerprint": "fp",
+        }
+        with github_env(ASSET_PUSH_AT="2027-01-02T03:42:10Z", ASSET_PUSH_TITLE="Older"), mock.patch.object(
+            uo, "http_get", side_effect=AssertionError("no http")
+        ):
+            fresh = uo.check_github(prev)
+        self.assertEqual(fresh["latest_at"], "2027-01-02T05:00:00Z")
+        self.assertEqual(fresh["latest_title"], "Newer")
+
+    def test_public_atom_feed_fallback(self):
+        atom = (
+            '<?xml version="1.0"?><feed><entry><id>tag:github.com,2008:Grit::Commit/71a1e9b</id>'
+            "<updated>2027-01-02T03:42:10Z</updated><title>Add Pack 64</title></entry></feed>"
+        )
+        with github_env(), mock.patch.object(uo, "http_get", return_value=atom) as m:
+            fresh = uo.check_github({})
+        self.assertEqual(m.call_args[0][0], "https://github.com/hank3149/3d-asset/commits.atom")
+        self.assertEqual(fresh["signal"], "repo-commits-atom")
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Add Pack 64")
+
+    def test_private_repo_keeps_last_recorded_commit_when_unreachable(self):
+        prev = {
+            "latest_at": "2027-01-02T03:42:10Z", "precision": "second", "latest_title": "Recorded",
+            "status": "ok", "signal": "repo-commits-api", "note": "n · 71a1e9b", "fingerprint": "fp",
+        }
+
+        def not_found(url, headers=None):
+            raise RuntimeError("GET failed: HTTP Error 404: Not Found")
+
+        with github_env(), mock.patch.object(uo, "http_get", not_found):
+            fresh = uo.check_github(prev)
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Recorded")
+        self.assertEqual(fresh["signal"], "repo-commits-api")
+        self.assertEqual(fresh["status"], "ok")
+
+    def test_old_profile_timeline_signal_is_not_kept(self):
+        prev = {
+            "latest_at": "2027-01-01T10:28:49Z", "precision": "second",
+            "latest_title": "hank3149 pushed 3d-store-grid", "status": "ok",
+            "signal": "atom-feed", "note": "newest of 30 public timeline entries", "fingerprint": "fp",
+        }
+
+        def not_found(url, headers=None):
+            raise RuntimeError("GET failed: HTTP Error 404: Not Found")
+
+        with github_env(), mock.patch.object(uo, "http_get", not_found):
+            with self.assertRaises(RuntimeError):
+                uo.check_github(prev)
 
 
 if __name__ == "__main__":
