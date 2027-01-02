@@ -9,10 +9,12 @@ Per-store signals
 -----------------
 itch.io   game pages: "Updated <abbr title='... UTC'>" (falls back to "Published")
 3DExport  profile (sorted "Latest") -> first item page: "Date: YYYY-MM-DD"
-GitHub    newest commit of hank3149/3d-asset only (private repo): record file
-          asset-push.json written by the pusher, else GitHub commits API with
-          ASSET_REPO_TOKEN, else the repo's commits Atom feed (public repos only),
-          else the last recorded 3d-asset commit already in order.json
+GitHub    newest push of hank3149/3d-asset only (private repo): pushed_at from
+          GET https://api.github.com/repos/hank3149/3d-asset with ASSET_REPO_TOKEN
+          (Metadata: Read-only; any push from anywhere moves it), else the record
+          file asset-push.json written by the pusher, else dispatch env values,
+          the commits API with the same token, the repo's commits Atom feed (public
+          repos only), else the last recorded 3d-asset push already in order.json
 Gumroad   no public timestamps -> list-change detection (fingerprint)
 Ko-fi     no public timestamps -> list-change detection (fingerprint)
 Unity     publisher page: no public assets -> list-change detection (fingerprint)
@@ -309,12 +311,22 @@ def check_unity(prev: dict, now: datetime) -> dict:
 
 
 ASSET_REPO = "hank3149/3d-asset"
+ASSET_REPO_API = f"https://api.github.com/repos/{ASSET_REPO}"
 ASSET_COMMITS_API = f"https://api.github.com/repos/{ASSET_REPO}/commits?per_page=1"
 ASSET_COMMITS_ATOM = f"https://github.com/{ASSET_REPO}/commits.atom"
 # Written by the pusher (scripts/record_asset_push.py) after a push to ASSET_REPO.
 ASSET_PUSH_RECORD = ROOT / "asset-push.json"
-# Signals that record a commit of ASSET_REPO (as opposed to the old profile timeline feed).
-GITHUB_REPO_SIGNALS = ("repo-push-record", "repo-push-dispatch", "repo-commits-api", "repo-commits-atom")
+# Signals that record a push/commit of ASSET_REPO (as opposed to the old profile timeline feed).
+GITHUB_REPO_SIGNALS = (
+    "repo-pushed-at",
+    "repo-push-record",
+    "repo-push-dispatch",
+    "repo-commits-api",
+    "repo-commits-atom",
+)
+# asset-push.json is written right after a push: reuse its title/sha when the record
+# describes the same push (pushed_at is when GitHub received the push).
+RECORD_TITLE_WINDOW_SECONDS = 15 * 60
 
 
 def _parse_github_time(raw: str) -> datetime | None:
@@ -341,6 +353,44 @@ def _commit_title(message: str) -> str:
     """First line of a commit message, tags stripped, max 200 chars."""
     text = (message or "").strip()
     return clean_title(text.splitlines()[0]) if text else ""
+
+
+def _github_pushed_at_from_repo_api(token: str) -> datetime:
+    """pushed_at of ASSET_REPO from GET /repos/{repo} (Metadata: Read-only is enough).
+
+    GitHub moves pushed_at on any push to any branch of the repository, so it
+    follows the asset repo no matter which tool pushed.
+    """
+    body = http_get(
+        ASSET_REPO_API,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    data = json.loads(body)
+    if not isinstance(data, dict):
+        raise RuntimeError(f"github repo API returned no repository object for {ASSET_REPO}")
+    dt = _parse_github_time(str(data.get("pushed_at") or ""))
+    if dt is None:
+        raise RuntimeError(f"github repo API had no usable pushed_at for {ASSET_REPO}")
+    return dt
+
+
+def _record_title_for_push(dt: datetime) -> tuple[str, str]:
+    """Title and sha from asset-push.json when the record describes the push at dt."""
+    try:
+        record = _github_commit_from_record_file()
+    except Exception:  # noqa: BLE001
+        return "", ""
+    if record is None:
+        return "", ""
+    rec_dt, rec_title, rec_sha = record
+    gap = (dt - rec_dt).total_seconds()
+    if -120 <= gap <= RECORD_TITLE_WINDOW_SECONDS:
+        return rec_title, rec_sha
+    return "", ""
 
 
 def _github_commit_from_api(token: str) -> tuple[datetime, str, str]:
@@ -421,50 +471,92 @@ def _kept_github_record(prev: dict) -> dict:
 
 
 def check_github(prev: dict) -> dict:
-    """Newest commit of hank3149/3d-asset only.
+    """Newest push of hank3149/3d-asset only.
 
-    The repository is private, so an anonymous commits API call or commits Atom feed
-    returns 404. Sources, first one that answers wins:
-      1. asset-push.json written by the pusher after a push to 3d-asset
-         (or ASSET_PUSH_AT / _TITLE / _SHA env values from a dispatch payload)
-      2. GitHub commits API with ASSET_REPO_TOKEN (Actions secret ASSET_READ_TOKEN)
-      3. the repo's commits Atom feed (serves public repositories only)
-      4. the last recorded 3d-asset commit already in order.json
+    The repository is private, so an anonymous API call or Atom feed returns 404.
+    Sources, first one that answers wins; a source that fails is skipped:
+      1. GET /repos/hank3149/3d-asset -> pushed_at with ASSET_REPO_TOKEN
+         (fine-grained PAT, Metadata: Read-only; any push moves it)
+      2. ASSET_PUSH_AT / _TITLE / _SHA env values from a dispatch payload
+      3. asset-push.json written by the pusher after a push to 3d-asset
+      4. GitHub commits API with the same ASSET_REPO_TOKEN
+      5. the repo's commits Atom feed (serves public repositories only)
+      6. the last recorded 3d-asset push already in order.json
     """
-    announced = _github_commit_from_push_payload()
-    if announced is not None:
-        source = "repo-push-dispatch"
-        note = f"push announced for {ASSET_REPO} (repository_dispatch)"
-    else:
-        announced = _github_commit_from_record_file()
+    token = os.environ.get("ASSET_REPO_TOKEN", "").strip()
+    errors: list[str] = []
+
+    dt: datetime | None = None
+    title = ""
+    sha = ""
+    signal = ""
+    note = ""
+
+    if token:
+        try:
+            dt = _github_pushed_at_from_repo_api(token)
+            title, sha = _record_title_for_push(dt)
+            signal = "repo-pushed-at"
+            note = f"pushed_at of {ASSET_REPO} via GitHub repo API"
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"repo api: {err}")
+            dt = None
+
+    if dt is None:
+        try:
+            announced = _github_commit_from_push_payload()
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"dispatch: {err}")
+            announced = None
         if announced is not None:
-            source = "repo-push-record"
+            dt, title, sha = announced
+            signal = "repo-push-dispatch"
+            note = f"push announced for {ASSET_REPO} (repository_dispatch)"
+
+    if dt is None:
+        try:
+            recorded = _github_commit_from_record_file()
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"record: {err}")
+            recorded = None
+        if recorded is not None:
+            dt, title, sha = recorded
+            signal = "repo-push-record"
             note = f"push recorded for {ASSET_REPO} (asset-push.json)"
-    if announced is not None:
-        dt, title, sha = announced
-        signal = source
-        # Never move the timestamp backwards if an older push is recorded late.
-        prev_dt = parse_iso(prev.get("latest_at") or "")
-        if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev_dt is not None and prev_dt > dt:
-            return _kept_github_record(prev)
-    else:
-        token = os.environ.get("ASSET_REPO_TOKEN", "").strip()
-        if token:
+
+    if dt is None and token:
+        try:
             dt, title, sha = _github_commit_from_api(token)
             signal = "repo-commits-api"
             note = f"newest commit of {ASSET_REPO} via GitHub commits API"
-        else:
-            try:
-                dt, title, sha = _github_commit_from_atom()
-                signal = "repo-commits-atom"
-                note = f"newest entry of the {ASSET_REPO} commits feed"
-            except Exception as err:  # noqa: BLE001
-                if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev.get("latest_at"):
-                    return _kept_github_record(prev)
-                raise RuntimeError(
-                    f"{ASSET_REPO} is private and no push was recorded ({err}): write "
-                    "asset-push.json (scripts/record_asset_push.py) or set the ASSET_READ_TOKEN secret"
-                ) from err
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"commits api: {err}")
+            dt = None
+
+    if dt is None:
+        try:
+            dt, title, sha = _github_commit_from_atom()
+            signal = "repo-commits-atom"
+            note = f"newest entry of the {ASSET_REPO} commits feed"
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"commits feed: {err}")
+            dt = None
+
+    if dt is None:
+        if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev.get("latest_at"):
+            return _kept_github_record(prev)
+        detail = "; ".join(errors[-2:]) if errors else "no source configured"
+        raise RuntimeError(
+            f"{ASSET_REPO} is private and no push was recorded ({detail}): set the "
+            "ASSET_REPO_TOKEN secret (fine-grained PAT, Metadata: Read-only) or write "
+            "asset-push.json (scripts/record_asset_push.py)"
+        )
+
+    # Never move the timestamp backwards if an older push is recorded late.
+    prev_dt = parse_iso(prev.get("latest_at") or "")
+    if (prev.get("signal") or "") in GITHUB_REPO_SIGNALS and prev_dt is not None and prev_dt > dt:
+        return _kept_github_record(prev)
+
     if sha:
         note = f"{note} · {sha[:7]}"
     return {
@@ -474,7 +566,7 @@ def check_github(prev: dict) -> dict:
         "status": "ok",
         "signal": signal,
         "note": note,
-        "fingerprint": fingerprint([sha or title, iso(dt)]),
+        "fingerprint": fingerprint([sha or title or signal, iso(dt)]),
     }
 
 

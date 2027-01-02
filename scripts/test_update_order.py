@@ -336,11 +336,97 @@ class GitHubSignalTest(unittest.TestCase):
         self.assertEqual(fresh["latest_at"], "2027-01-02T05:00:00Z")
         self.assertEqual(fresh["latest_title"], "Newer")
 
-    def test_commits_api_reads_only_the_3d_asset_repo(self):
+    def test_repo_pushed_at_is_read_first_when_token_is_set(self):
         calls = []
 
         def fake_get(url, headers=None):
             calls.append((url, headers or {}))
+            return json.dumps({
+                "full_name": "hank3149/3d-asset",
+                "private": True,
+                "pushed_at": "2027-01-02T03:42:12Z",
+            })
+
+        with github_env(ASSET_REPO_TOKEN="tok"), mock.patch.object(uo, "http_get", fake_get):
+            fresh = uo.check_github({})
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "https://api.github.com/repos/hank3149/3d-asset")
+        self.assertEqual(calls[0][1]["Authorization"], "Bearer tok")
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:12Z")
+        self.assertEqual(fresh["signal"], "repo-pushed-at")
+        self.assertEqual(fresh["status"], "ok")
+        self.assertEqual(fresh["precision"], "second")
+
+    def test_repo_pushed_at_reuses_record_title_for_the_same_push(self):
+        def fake_get(url, headers=None):
+            return json.dumps({"pushed_at": "2027-01-02T03:42:12Z"})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp)  # committed_at 03:42:10Z, two seconds before the push
+            with github_env(record_path=path, ASSET_REPO_TOKEN="tok"), mock.patch.object(
+                uo, "http_get", fake_get
+            ):
+                fresh = uo.check_github({})
+        self.assertEqual(fresh["signal"], "repo-pushed-at")
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:12Z")
+        self.assertEqual(fresh["latest_title"], "Add Pack 64")
+        self.assertIn("71a1e9b", fresh["note"])
+
+    def test_repo_api_401_falls_back_to_record_file(self):
+        calls = []
+
+        def unauthorized(url, headers=None):
+            calls.append(url)
+            raise RuntimeError("GET failed: HTTP Error 401: Unauthorized")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp)
+            with github_env(record_path=path, ASSET_REPO_TOKEN="bad"), mock.patch.object(
+                uo, "http_get", unauthorized
+            ):
+                fresh = uo.check_github({})
+        self.assertEqual(calls, ["https://api.github.com/repos/hank3149/3d-asset"])
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+        self.assertEqual(fresh["latest_title"], "Add Pack 64")
+        self.assertEqual(fresh["signal"], "repo-push-record")
+        self.assertEqual(fresh["status"], "ok")
+
+    def test_repo_api_403_without_record_keeps_previous_record(self):
+        prev = {
+            "latest_at": "2027-01-02T03:42:12Z", "precision": "second", "latest_title": "Recorded",
+            "status": "ok", "signal": "repo-pushed-at", "note": "n", "fingerprint": "fp",
+        }
+
+        def forbidden(url, headers=None):
+            raise RuntimeError("GET failed: HTTP Error 403: Forbidden")
+
+        with github_env(ASSET_REPO_TOKEN="tok"), mock.patch.object(uo, "http_get", forbidden):
+            fresh = uo.check_github(prev)
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:12Z")
+        self.assertEqual(fresh["latest_title"], "Recorded")
+        self.assertEqual(fresh["signal"], "repo-pushed-at")
+        self.assertEqual(fresh["status"], "ok")
+
+    def test_repo_api_payload_without_pushed_at_falls_back(self):
+        def fake_get(url, headers=None):
+            return json.dumps({"full_name": "hank3149/3d-asset", "pushed_at": None})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_record(tmp)
+            with github_env(record_path=path, ASSET_REPO_TOKEN="tok"), mock.patch.object(
+                uo, "http_get", fake_get
+            ):
+                fresh = uo.check_github({})
+        self.assertEqual(fresh["signal"], "repo-push-record")
+        self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
+
+    def test_repo_api_failure_falls_back_to_commits_api(self):
+        calls = []
+
+        def fake_get(url, headers=None):
+            calls.append(url)
+            if url == "https://api.github.com/repos/hank3149/3d-asset":
+                raise RuntimeError("GET failed: HTTP Error 500: Internal Server Error")
             return json.dumps([
                 {
                     "sha": "71a1e9b28fd502d431fbf3bc6c6c5cfa365f0312",
@@ -354,13 +440,17 @@ class GitHubSignalTest(unittest.TestCase):
 
         with github_env(ASSET_REPO_TOKEN="tok"), mock.patch.object(uo, "http_get", fake_get):
             fresh = uo.check_github({})
-        self.assertEqual(calls[0][0], "https://api.github.com/repos/hank3149/3d-asset/commits?per_page=1")
-        self.assertEqual(calls[0][1]["Authorization"], "Bearer tok")
+        self.assertEqual(
+            calls,
+            [
+                "https://api.github.com/repos/hank3149/3d-asset",
+                "https://api.github.com/repos/hank3149/3d-asset/commits?per_page=1",
+            ],
+        )
         self.assertEqual(fresh["latest_at"], "2027-01-02T03:42:10Z")
         self.assertEqual(fresh["latest_title"], "Mark listings LIVE")
         self.assertEqual(fresh["signal"], "repo-commits-api")
         self.assertEqual(fresh["status"], "ok")
-        self.assertEqual(fresh["precision"], "second")
         self.assertIn("71a1e9b", fresh["note"])
 
     def test_push_announcement_sets_timestamp_without_any_token(self):

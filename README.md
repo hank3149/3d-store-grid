@@ -14,7 +14,7 @@ Live page: <https://hank3149.github.io/3d-store-grid/>
 | `order.json` | Computed order plus per-store status, newest timestamp and item title |
 | `scripts/update_order.py` | Standard-library Python script that reads the public store pages and rewrites `order.json` |
 | `scripts/record_asset_push.py` | Writes `asset-push.json` from the newest commit of a `hank3149/3d-asset` clone (`python3 scripts/record_asset_push.py /path/to/3d-asset`) |
-| `asset-push.json` | Newest recorded commit of `hank3149/3d-asset` — the `github` card's timestamp source |
+| `asset-push.json` | Newest recorded commit of `hank3149/3d-asset` — fallback timestamp source for the `github` card (the `ASSET_REPO_TOKEN` repo API is read first) |
 | `scripts/test_update_order.py` | Unit tests for seed keeping, change detection and sort order (`python3 scripts/test_update_order.py -v`) |
 | `.github/workflows/update-order.yml` | Hourly GitHub Actions run (also manual dispatch); commits only when `order.json` changes |
 | `store-grid/` | Mirror folder for the six-card 3D store block; its `index.html` loads `../style.css` and reads `../order.json`, so the root stays canonical (see `store-grid/README.md`) |
@@ -44,13 +44,18 @@ which also picked up pushes to this grid repository. It now tracks only commits 
 
 | Order | Source | When it is used |
 | --- | --- | --- |
-| 1 | `asset-push.json` at the repository root (written by the pusher from the newest `3d-asset` commit) | every run after a push is recorded — no secret needed |
+| 1 | `GET https://api.github.com/repos/hank3149/3d-asset` → `pushed_at` with `ASSET_REPO_TOKEN` | repository secret `ASSET_REPO_TOKEN` is set (fine-grained token, Metadata: Read-only, `hank3149/3d-asset` only) and the Refresh step receives it via `env: ASSET_REPO_TOKEN: ${{ secrets.ASSET_REPO_TOKEN }}` — any push from anywhere moves it, no record file needed; the token is a no-op until the secret exists |
 | 2 | `ASSET_PUSH_AT` / `ASSET_PUSH_TITLE` / `ASSET_PUSH_SHA` env values | only if the workflow is ever changed to pass a dispatch payload to the script |
-| 3 | `https://api.github.com/repos/hank3149/3d-asset/commits?per_page=1` with `ASSET_REPO_TOKEN` | repository secret `ASSET_READ_TOKEN` is set (fine-grained token, read-only Contents on `hank3149/3d-asset`) |
-| 4 | `https://github.com/hank3149/3d-asset/commits.atom` | serves public repositories only (returns 404 while the repo is private) |
-| 5 | the last recorded `3d-asset` commit in `order.json` | nothing newer is available; the entry stays `status: "ok"` |
+| 3 | `asset-push.json` at the repository root (written by the pusher from the newest `3d-asset` commit) | fallback when the repo API fails or the secret is unset |
+| 4 | `https://api.github.com/repos/hank3149/3d-asset/commits?per_page=1` with the same `ASSET_REPO_TOKEN` | repo API answered without a usable `pushed_at` (needs Contents: Read-only, so Metadata-only tokens get 403 and are skipped) |
+| 5 | `https://github.com/hank3149/3d-asset/commits.atom` | serves public repositories only (returns 404 while the repo is private) |
+| 6 | the last recorded `3d-asset` push in `order.json` | nothing newer is available; the entry stays `status: "ok"` |
 
-Signals: `repo-push-record`, `repo-push-dispatch`, `repo-commits-api`, `repo-commits-atom`.
+A source that fails (401/403/5xx/network) is skipped and the next one is tried. When `pushed_at` is used,
+the title and sha of `asset-push.json` are reused if that record was written for the same push
+(committed within 15 minutes before `pushed_at`).
+
+Signals: `repo-pushed-at`, `repo-push-record`, `repo-push-dispatch`, `repo-commits-api`, `repo-commits-atom`.
 
 After `git push` to `3d-asset`, write the record from the clone and push this repository
 (the next hourly run picks it up):
