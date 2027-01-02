@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-02T07:43:00Z",
+  "generated_at": "2027-01-02T15:18:33Z",
   "order": [
     "gumroad",
     "kofi",
@@ -15,37 +15,37 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2027-01-02T07:43:00Z",
+      "latest_at": "2027-01-02T15:18:33Z",
       "precision": "check-time",
-      "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
+      "latest_title": "Bookbinding & Letterpress Studio Pack v2.0.0 — 6 Game-Ready Bookbinding & Letterpress Studio Props (4K/2K PBR)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public profile exposes no timestamps; tracking 9 listed of 58 products",
-      "fingerprint": "766d68f12ada791a"
+      "note": "public profile exposes no timestamps; tracking 9 listed of 61 products",
+      "fingerprint": "625a71366fa6e45f"
     },
     {
       "id": "kofi",
       "name": "Ko-fi Shop",
       "url": "https://ko-fi.com/hankilchoi/shop",
-      "latest_at": "2027-01-02T03:45:46Z",
+      "latest_at": "2027-01-02T15:18:33Z",
       "precision": "check-time",
-      "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
+      "latest_title": "Bookbinding & Letterpress Studio Pack v2.0.0 — 6 Game-Ready Bookbinding & Letterpress Studio Props (4K/2K PBR)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public shop API exposes no timestamps; tracking 11 items",
-      "fingerprint": "a2d371b02dc93dc3"
+      "note": "public shop API exposes no timestamps; tracking 14 items",
+      "fingerprint": "dc23492d7f45c852"
     },
     {
       "id": "github",
       "name": "GitHub",
       "url": "https://github.com/hank3149",
-      "latest_at": "2027-01-02T03:42:12Z",
+      "latest_at": "2027-01-02T10:33:59Z",
       "precision": "second",
-      "latest_title": "Mark UNIT 09 v2.0.0 and Handsome Santa v2.0.0 Ko-fi Shop listings LIVE (2027-01-02)",
+      "latest_title": "",
       "status": "ok",
       "signal": "repo-pushed-at",
-      "note": "pushed_at of hank3149/3d-asset via GitHub repo API · 71a1e9b",
-      "fingerprint": "e1449c03ad3b690d"
+      "note": "pushed_at of hank3149/3d-asset via GitHub repo API",
+      "fingerprint": "123123b9073442be"
     },
     {
       "id": "itch",
@@ -66,9 +66,9 @@
       "latest_at": "2026-12-23T12:00:00Z",
       "precision": "date",
       "latest_title": "Retro Vinyl Record Shop Pack - 6 Game-Ready Record Shop Props 2K PBR 3D Model",
-      "status": "error",
+      "status": "ok",
       "signal": "item-timestamp",
-      "note": "GET https://3dexport.com/hank3149 failed: <urlopen error timed out>",
+      "note": "date only (item 705723); profile sorted Latest, noon UTC used for ordering",
       "fingerprint": "dd8c06cfa6b806e1"
     },
     {
