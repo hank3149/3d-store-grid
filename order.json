@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sort": "latest_desc",
-  "generated_at": "2027-01-01T18:50:51Z",
+  "generated_at": "2027-01-02T00:42:06Z",
   "order": [
     "gumroad",
     "github",
@@ -15,13 +15,13 @@
       "id": "gumroad",
       "name": "Gumroad",
       "url": "https://hankthrive3.gumroad.com",
-      "latest_at": "2027-01-01T18:50:51Z",
+      "latest_at": "2027-01-02T00:42:06Z",
       "precision": "check-time",
-      "latest_title": "Dr. Haseon - Realistic Rigged Scientist (ARKit 52)",
+      "latest_title": "UNIT 09 Tactical Operator v2.0.0 — Photoreal Rigged Military Character (ARKit 52)",
       "status": "changed",
       "signal": "list-change",
-      "note": "public profile exposes no timestamps; tracking 9 listed of 57 products",
-      "fingerprint": "ba02330bf5bb16d3"
+      "note": "public profile exposes no timestamps; tracking 9 listed of 58 products",
+      "fingerprint": "766d68f12ada791a"
     },
     {
       "id": "github",
