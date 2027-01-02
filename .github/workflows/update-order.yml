@@ -26,6 +26,8 @@ jobs:
           python-version: '3.12'
 
       - name: Refresh order.json from the public store pages
+        env:
+          ASSET_REPO_TOKEN: ${{ secrets.ASSET_REPO_TOKEN }}
         run: python3 scripts/update_order.py
 
       - name: Commit when order.json changed
