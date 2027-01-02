@@ -57,7 +57,7 @@ After `git push` to `3d-asset`, write the record from the clone and push this re
 
 ```bash
 python3 scripts/record_asset_push.py /path/to/3d-asset
-# asset-push.json = {"repo": "hank3149/3d-asset", "sha", "committed_at" (UTC ISO), "title"}
+# asset-push.json = {"repo": "hank3149/3d-asset", "sha", "committed_at" (ISO 8601, e.g. 2027-01-02T12:42:10+09:00), "title"}
 git add asset-push.json && git commit -m "asset push: <pack>" && git push
 ```
 
